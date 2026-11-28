@@ -1,0 +1,22 @@
+{% extends 'tienda/parciales/base.html' %}
+
+{% block titulo %}Contacto | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<section class="contenedor-contacto">
+    <h2>Ponte en contacto con nosotros</h2>
+    <p>¿Tienes dudas sobre tu pedido o nuestras tallas? Escríbenos y te responderemos pronto.</p>
+
+    <form method="post" class="formulario">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="campo">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn-enviar">Enviar Mensaje</button>
+    </form>
+</section>
+{% endblock %}

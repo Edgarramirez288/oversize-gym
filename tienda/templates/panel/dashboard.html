@@ -1,0 +1,84 @@
+{% extends 'panel/base.html' %}
+
+{% block titulo %}Resumen | Panel Oversize Gym{% endblock %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+    <h1>Resumen operativo</h1>
+</div>
+
+<div class="panel-tarjetas">
+    <div class="panel-metrica">
+        <span>Pedidos pendientes</span>
+        <strong>{{ pedidos_pendientes }}</strong>
+    </div>
+    <div class="panel-metrica">
+        <span>Ventas del mes</span>
+        <strong>${{ ventas_mes }} MXN</strong>
+    </div>
+    <div class="panel-metrica">
+        <span>Clientes registrados</span>
+        <strong>{{ total_clientes }}</strong>
+    </div>
+    <div class="panel-metrica">
+        <span>Productos con stock &lt; 5</span>
+        <strong>{{ stock_bajo }}</strong>
+    </div>
+</div>
+
+<div class="grid-dos-columnas">
+    <div class="tarjeta-caja" style="padding:1.5rem;">
+        <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:1rem;">Últimos pedidos</h2>
+        <div class="tabla-envoltura">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in ultimos_pedidos %}
+                    <tr>
+                        <td><a href="{% url 'panel_pedido_detalle' p.pk %}" style="color:var(--accent-color);font-weight:700;">#{{ p.pk }}</a></td>
+                        <td>{{ p.cliente }}</td>
+                        <td><span class="estado-badge estado-{{ p.estado }}">{{ p.get_estado_display }}</span></td>
+                        <td>${{ p.total }} MXN</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" style="color:var(--text-muted);">Sin pedidos registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="tarjeta-caja" style="padding:1.5rem;">
+        <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:1rem;">Últimas reseñas</h2>
+        <div class="tabla-envoltura">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cliente</th>
+                        <th>Calificación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in ultimas_resenas %}
+                    <tr>
+                        <td>{{ r.producto.nombre }}</td>
+                        <td>{{ r.cliente }}</td>
+                        <td>{{ r.calificacion }} / 5</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="color:var(--text-muted);">Sin reseñas registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

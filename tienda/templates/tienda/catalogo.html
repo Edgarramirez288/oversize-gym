@@ -1,0 +1,40 @@
+{% extends 'tienda/parciales/base.html' %}
+
+{% block titulo %}{{ titulo }} | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<section class="encabezado-catalogo">
+    <h2>{{ titulo }}</h2>
+</section>
+
+<div class="guias-btns">
+    <a href="#modal-tallas-hombre" class="btn-guia-tallas">Guía de tallas hombre</a>
+    <a href="#modal-tallas-mujer" class="btn-guia-tallas btn-guia-mujer">Guía de tallas mujer</a>
+</div>
+
+<div class="tabs-container">
+    <a href="{% url 'catalogo' %}" class="tab-btn {% if genero_actual == 'T' %}active{% endif %}">Todos</a>
+    <a href="{% url 'catalogo_hombre' %}" class="tab-btn {% if genero_actual == 'H' %}active{% endif %}">Hombre</a>
+    <a href="{% url 'catalogo_mujer' %}" class="tab-btn {% if genero_actual == 'M' %}active{% endif %}">Mujer</a>
+</div>
+
+<div class="filtros-categoria">
+    <a href="{{ request.path }}" class="filtro-chip {% if not categoria_actual %}active{% endif %}">Todas</a>
+    {% for clave, etiqueta in categorias %}
+        <a href="{{ request.path }}?categoria={{ clave }}"
+           class="filtro-chip {% if categoria_actual == clave %}active{% endif %}">{{ etiqueta }}</a>
+    {% endfor %}
+</div>
+
+<section class="productos">
+    <div class="grid-productos">
+        {% for p in productos %}
+            {% include 'tienda/parciales/tarjeta_producto.html' with p=p %}
+        {% empty %}
+            <p style="text-align:center;color:var(--text-muted);grid-column:1/-1;">No se encontraron productos en esta categoría.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% include 'tienda/parciales/modales_tallas.html' %}
+{% endblock %}

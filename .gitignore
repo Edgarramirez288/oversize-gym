@@ -1,0 +1,32 @@
+# Entornos virtuales y caché de Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Base de datos local y logs
+db.sqlite3
+db.sqlite3-journal
+*.log
+
+# Archivos estáticos generados por collectstatic
+staticfiles/
+
+# Variables de entorno locales
+.env
+.env.*
+
+# Documentación, notas y archivos no necesarios para la app en Render
+*.md
+sitio_estatico_original/
+.gcloudignore
+Dockerfile
+entrypoint.sh
+
+# Archivos de sistema e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

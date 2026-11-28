@@ -1,0 +1,95 @@
+{% extends 'tienda/parciales/base.html' %}
+{% load l10n %}
+
+{% block titulo %}{{ producto.nombre }} | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-pagina">
+    <div class="detalle-producto producto-compra" data-id="{{ producto.id }}" data-nombre="{{ producto.nombre }}"
+        data-precio="{{ producto.precio|unlocalize }}" data-imagen="{{ producto.imagen_url }}">
+        <div>
+            <img src="{{ producto.imagen_url }}" alt="{{ producto.nombre }}">
+        </div>
+        <div class="detalle-info">
+            <span class="badge-genero badge-{{ producto.genero|lower }}">{{ producto.get_genero_display }}</span>
+            <h2>{{ producto.nombre }}</h2>
+            <p class="precio">${{ producto.precio }} MXN</p>
+            {% if promedio %}
+            <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1rem;">
+                Calificación promedio: <strong>{{ promedio }} / 5</strong>
+            </p>
+            {% endif %}
+            {% if producto.descripcion %}
+            <p class="descripcion">{{ producto.descripcion }}</p>
+            {% endif %}
+            <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:0.8rem;">
+                Disponibles: <strong>{{ producto.stock }}</strong>
+            </p>
+
+            <div class="tallas-selector">
+                {% for talla in producto.lista_tallas %}
+                <button type="button" class="talla-btn {% if forloop.first %}sel{% endif %}">{{ talla }}</button>
+                {% endfor %}
+            </div>
+
+            <div class="campo" style="max-width:130px;">
+                <label for="cantidad-detalle">Cantidad</label>
+                <input type="number" id="cantidad-detalle" name="cantidad" min="1" max="20" value="1">
+            </div>
+
+            {% if producto.stock %}
+            <button type="button" class="btn btn-agregar" style="width:100%;">Añadir al carrito</button>
+            {% else %}
+            <button type="button" class="btn btn-agregar" disabled
+                style="width:100%;opacity:0.5;cursor:not-allowed;">Agotado</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="resenas">
+        <div
+            style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <h3 style="margin-bottom:0;">Reseñas</h3>
+            <a href="{% url 'resenas' %}?producto={{ producto.slug }}" class="btn btn-secundario btn-chico">Ver todas
+                las reseñas</a>
+        </div>
+        <div class="grid-dos-columnas">
+            <div>
+                <div class="grid-resenas" style="grid-template-columns:1fr;">
+                    {% for r in resenas %}
+                    <article class="tarjeta-resena">
+                                <div class="estrellas">{{ r.estrellas }}</div>
+                                <p class="resena-autor">{{ r.cliente }}</p>
+                                <p class="resena-meta">{{ r.fecha|date:"d/m/Y" }}</p>
+                                <p>{{ r.comentario }}</p>
+                    </article>
+                    {% empty %}
+                    <p style="color:var(--text-muted);">Este producto aún no tiene reseñas.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="tarjeta-caja">
+                <h4 style="margin-bottom:1rem;font-size:1.1rem;">Deja tu reseña</h4>
+                {% if es_cliente %}
+                <form method="post" class="formulario">
+                    {% csrf_token %}
+                    {% for field in form_resena %}
+                    <div class="campo">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn-enviar">Guardar reseña</button>
+                </form>
+                {% else %}
+                <p style="color:var(--text-muted);margin-bottom:1rem;">Inicia sesión con tu cuenta de cliente para
+                    publicar una opinión.</p>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn">Inicia sesión para opinar</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

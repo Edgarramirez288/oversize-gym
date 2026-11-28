@@ -1,0 +1,76 @@
+{% extends 'tienda/parciales/base.html' %}
+{% load static %}
+
+{% block titulo %}Carrito | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-pagina">
+    <h2 style="font-size:2rem;font-weight:800;margin-bottom:2rem;">Tu carrito</h2>
+
+    <div class="grid-dos-columnas">
+        <div class="tarjeta-caja">
+            <div id="checkout-vacio" style="display:none;text-align:center;padding:2rem 0;color:var(--text-muted);">
+                <p style="margin-bottom:1rem;">Tu carrito está vacío.</p>
+                <a href="{% url 'catalogo' %}" class="btn btn-secundario">Ir al catálogo</a>
+            </div>
+
+            <div id="checkout-tabla-envoltura" class="tabla-envoltura">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Talla</th>
+                            <th>Cantidad</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="checkout-items"></tbody>
+                </table>
+            </div>
+
+            <div class="cart-total">
+                <strong>Total: </strong>$<span id="checkout-total">0.00</span> MXN
+            </div>
+        </div>
+
+        <div class="tarjeta-caja">
+            <h3 style="margin-bottom:1.2rem;font-size:1.3rem;">Finalizar pedido</h3>
+            {% if es_cliente %}
+                <form method="post" id="form-checkout" class="formulario">
+                    {% csrf_token %}
+                    {{ form.carrito_json }}
+                    <div class="campo">
+                        {{ form.direccion_envio.label_tag }}
+                        {{ form.direccion_envio }}
+                        {{ form.direccion_envio.errors }}
+                    </div>
+                    <div class="campo">
+                        {{ form.telefono_whatsapp.label_tag }}
+                        {{ form.telefono_whatsapp }}
+                        {{ form.telefono_whatsapp.errors }}
+                    </div>
+                    <div class="campo">
+                        {{ form.notas.label_tag }}
+                        {{ form.notas }}
+                        {{ form.notas.errors }}
+                    </div>
+                    <button type="submit" class="btn-enviar">Confirmar pedido</button>
+                </form>
+            {% elif user.is_authenticated %}
+                <p style="color:var(--text-muted);">Solo clientes pueden comprar.</p>
+            {% else %}
+                <p style="color:var(--text-muted);margin-bottom:1.2rem;">Inicia sesión o regístrate para completar tu compra.</p>
+                <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+                    <a href="{% url 'login' %}?next={% url 'carrito' %}" class="btn">Iniciar sesión</a>
+                    <a href="{% url 'registro' %}?next={% url 'carrito' %}" class="btn btn-secundario">Crear cuenta</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'tienda/js/checkout.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'tienda/parciales/base.html' %}
+
+{% block titulo %}Acceso | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<section class="encabezado-catalogo">
+    <h2>Acceso</h2>
+</section>
+
+<div class="grid-acceso">
+    <div class="tarjeta-caja" id="iniciar">
+        <h3 class="seccion-titulo">Iniciar sesión</h3>
+        <form method="post" action="{% url 'login' %}" class="formulario">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {{ form_login.non_field_errors }}
+            {% for field in form_login %}
+                <div class="campo">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn-enviar">Entrar</button>
+        </form>
+    </div>
+
+    <div class="tarjeta-caja" id="registrarse">
+        <h3 class="seccion-titulo">Crear cuenta</h3>
+        <form method="post" action="{% url 'registro' %}" class="formulario">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {{ form_registro.non_field_errors }}
+            {% for field in form_registro %}
+                <div class="campo">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn-enviar">Registrarme</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'tienda/parciales/base.html' %}
+
+{% block titulo %}Nosotros | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<section class="hero">
+    <h2>Oversize Gym</h2>
+    <p>Ropa de entrenamiento con corte oversize, hecha para moverse.</p>
+    <a href="{% url 'catalogo' %}" class="btn-hero">Ver catálogo</a>
+</section>
+
+<section class="productos">
+    <div class="grid-resenas">
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Envíos</h3>
+            <p style="color:var(--text-muted);">3 a 5 días hábiles. Gratis en compras desde $999 MXN.</p>
+        </div>
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Cambios y devoluciones</h3>
+            <p style="color:var(--text-muted);">30 días con etiqueta original.</p>
+        </div>
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Pagos</h3>
+            <p style="color:var(--text-muted);">Pago contra entrega y transferencia.</p>
+        </div>
+    </div>
+</section>
+
+<section class="productos" style="padding-top:0;">
+    <h2>Guía de tallas</h2>
+    <div class="grid-dos-columnas" style="grid-template-columns:1fr 1fr;">
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Hombre</h3>
+            <table class="tabla-tallas">
+                <thead>
+                    <tr><th>Talla</th><th>Pecho</th><th>Cintura</th><th>Largo</th><th>Manga</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>XS</td><td>96–100</td><td>78–82</td><td>70</td><td>21</td></tr>
+                    <tr><td>S</td><td>100–106</td><td>82–88</td><td>72</td><td>22</td></tr>
+                    <tr><td>M</td><td>106–112</td><td>88–94</td><td>74</td><td>23</td></tr>
+                    <tr><td>L</td><td>112–120</td><td>94–102</td><td>76</td><td>24</td></tr>
+                    <tr><td>XL</td><td>120–128</td><td>102–110</td><td>78</td><td>25</td></tr>
+                    <tr><td>XXL</td><td>128–138</td><td>110–120</td><td>80</td><td>26</td></tr>
+                </tbody>
+            </table>
+            <p class="nota-talla">Medidas en cm. Si estás entre tallas, elige la más pequeña.</p>
+        </div>
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Mujer</h3>
+            <table class="tabla-tallas">
+                <thead>
+                    <tr><th>Talla</th><th>Busto</th><th>Cintura</th><th>Cadera</th><th>Largo</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>XS</td><td>80–84</td><td>62–66</td><td>88–92</td><td>60</td></tr>
+                    <tr><td>S</td><td>84–88</td><td>66–70</td><td>92–96</td><td>62</td></tr>
+                    <tr><td>M</td><td>88–92</td><td>70–74</td><td>96–100</td><td>64</td></tr>
+                    <tr><td>L</td><td>92–98</td><td>74–80</td><td>100–106</td><td>66</td></tr>
+                    <tr><td>XL</td><td>98–106</td><td>80–88</td><td>106–114</td><td>68</td></tr>
+                </tbody>
+            </table>
+            <p class="nota-talla">Medidas en cm. Para prendas crop, sube una talla si tienes dudas.</p>
+        </div>
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;margin-top:2.5rem;flex-wrap:wrap;">
+        <a href="{% url 'catalogo' %}" class="btn">Catálogo</a>
+        <a href="{% url 'contacto' %}" class="btn btn-secundario">Contacto</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'tienda/parciales/base.html' %}
+
+{% block titulo %}Reseñas | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<section class="encabezado-catalogo">
+    <h2>Reseñas</h2>
+</section>
+
+<div class="contenedor-pagina" style="padding-top:0;">
+    <div class="tarjeta-caja resumen-resenas">
+        <div style="text-align:center;">
+            <p class="promedio-grande">{% if promedio %}{{ promedio }}{% else %}—{% endif %}<span style="font-size:1.2rem;color:var(--text-muted);"> / 5</span></p>
+            <p style="color:var(--text-muted);font-size:0.9rem;">{{ total }} reseña{{ total|pluralize }}</p>
+        </div>
+        <div>
+            {% for d in distribucion %}
+            <a href="?calificacion={{ d.estrellas }}" class="barra-calificacion">
+                <span class="barra-etiqueta">{{ d.estrellas }} ★</span>
+                <progress class="barra-progreso" value="{{ d.porcentaje }}" max="100"></progress>
+                <span class="barra-cantidad">{{ d.cantidad }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="filtros-categoria" style="padding:1.5rem 0 0;">
+        <a href="{% url 'resenas' %}{% if producto_actual %}?producto={{ producto_actual }}{% endif %}"
+           class="filtro-chip {% if not calificacion_actual %}active{% endif %}">Todas</a>
+        {% for d in distribucion %}
+            <a href="?calificacion={{ d.estrellas }}{% if producto_actual %}&producto={{ producto_actual }}{% endif %}"
+               class="filtro-chip {% if calificacion_actual == d.estrellas|stringformat:'d' %}active{% endif %}">{{ d.estrellas }} ★</a>
+        {% endfor %}
+        <form method="get" style="display:inline-flex;">
+            {% if calificacion_actual %}<input type="hidden" name="calificacion" value="{{ calificacion_actual }}">{% endif %}
+            <select name="producto" class="filtro-select" onchange="this.form.submit()">
+                <option value="">Todos los productos</option>
+                {% for p in productos %}
+                    <option value="{{ p.slug }}" {% if producto_actual == p.slug %}selected{% endif %}>{{ p.nombre }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="grid-dos-columnas" style="margin-top:2rem;">
+        <div>
+            <div class="grid-resenas">
+                {% for r in pagina %}
+                <article class="tarjeta-resena">
+                    <div class="estrellas">{{ r.estrellas }}</div>
+                    <p class="resena-autor">{{ r.cliente }}</p>
+                    <p class="resena-meta">
+                        <a href="{{ r.producto.get_absolute_url }}" style="color:inherit;">{{ r.producto.nombre }}</a>
+                        · {{ r.fecha|date:"d/m/Y" }}
+                    </p>
+                    <p>{{ r.comentario }}</p>
+                </article>
+                {% empty %}
+                    <p style="color:var(--text-muted);">Sin reseñas para este filtro.</p>
+                {% endfor %}
+            </div>
+
+            {% if pagina.paginator.num_pages > 1 %}
+            <div class="paginacion">
+                {% if pagina.has_previous %}
+                    <a href="?page={{ pagina.previous_page_number }}{{ filtros_extra }}" class="btn btn-secundario btn-chico">Anterior</a>
+                {% endif %}
+                <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+                {% if pagina.has_next %}
+                    <a href="?page={{ pagina.next_page_number }}{{ filtros_extra }}" class="btn btn-secundario btn-chico">Siguiente</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Escribe una reseña</h3>
+            {% if form %}
+                <form method="post" class="formulario">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="campo">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {{ field.errors }}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn-enviar">Publicar</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}?next={% url 'resenas' %}" class="btn">Inicia sesión para opinar</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

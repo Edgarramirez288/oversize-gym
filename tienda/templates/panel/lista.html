@@ -1,0 +1,79 @@
+{% extends 'panel/base.html' %}
+
+{% block titulo %}{{ titulo }} | Panel Oversize Gym{% endblock %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+    <h1>{{ titulo }}</h1>
+    {% if puede_crear %}
+        <a href="{% url 'panel_crear' slug %}" class="btn">Nuevo registro</a>
+    {% endif %}
+</div>
+
+<form method="get" class="buscador">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar en {{ titulo|lower }}...">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if q %}
+        <a href="{% url 'panel_lista' slug %}" class="btn btn-secundario">Limpiar</a>
+    {% endif %}
+</form>
+
+<div class="tabla-envoltura">
+    <table class="tabla">
+        <thead>
+            <tr>
+                {% for encabezado in encabezados %}
+                    <th>{{ encabezado }}</th>
+                {% endfor %}
+                {% if slug == 'pedidos' or puede_editar or puede_eliminar %}
+                    <th>Acciones</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %}
+            <tr>
+                {% for val in fila.valores %}
+                    <td>
+                        {% if slug == 'pedidos' and forloop.first %}
+                            <a href="{% url 'panel_pedido_detalle' fila.obj.pk %}" style="color:var(--accent-color);font-weight:700;">#{{ val }}</a>
+                        {% else %}
+                            {{ val }}
+                        {% endif %}
+                    </td>
+                {% endfor %}
+                {% if slug == 'pedidos' or puede_editar or puede_eliminar %}
+                <td style="white-space:nowrap;">
+                    {% if slug == 'pedidos' %}
+                        <a href="{% url 'panel_pedido_detalle' fila.obj.pk %}" class="btn btn-secundario btn-chico">Ver</a>
+                    {% endif %}
+                    {% if puede_editar %}
+                        <a href="{% url 'panel_editar' slug fila.obj.pk %}" class="btn btn-secundario btn-chico">Editar</a>
+                    {% endif %}
+                    {% if puede_eliminar %}
+                        <a href="{% url 'panel_eliminar' slug fila.obj.pk %}" class="btn btn-peligro btn-chico">Eliminar</a>
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" style="text-align:center;color:var(--text-muted);padding:2rem;">No hay registros.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if pagina.paginator.num_pages > 1 %}
+<div class="paginacion">
+    {% if pagina.has_previous %}
+        <a href="?page={{ pagina.previous_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-secundario btn-chico">Anterior</a>
+    {% endif %}
+    <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+    {% if pagina.has_next %}
+        <a href="?page={{ pagina.next_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-secundario btn-chico">Siguiente</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

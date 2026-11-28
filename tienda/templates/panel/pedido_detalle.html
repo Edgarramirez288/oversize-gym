@@ -1,0 +1,86 @@
+{% extends 'panel/base.html' %}
+
+{% block titulo %}Pedido #{{ pedido.pk }} | Panel Oversize Gym{% endblock %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+    <h1>Pedido #{{ pedido.pk }}</h1>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn">Enviar por WhatsApp</a>
+        {% if puede_editar %}
+            <form method="post" action="{% url 'panel_reenviar_notificacion' pedido.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secundario">Reenviar notificación</button>
+            </form>
+        {% endif %}
+        <a href="{% url 'panel_lista' 'pedidos' %}" class="btn btn-secundario">Volver</a>
+    </div>
+</div>
+
+<div class="grid-dos-columnas">
+    <div class="tarjeta-caja">
+        <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:1rem;">Artículos</h2>
+        <div class="tabla-envoltura" style="margin-bottom:1.2rem;">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Talla</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Subtotal</th>
+                        {% if es_superusuario %}<th>Acciones</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in pedido.detalles.all %}
+                    <tr>
+                        <td>{{ d.producto.nombre }}</td>
+                        <td>{{ d.talla }}</td>
+                        <td>{{ d.cantidad }}</td>
+                        <td>${{ d.precio_unitario }} MXN</td>
+                        <td>${{ d.subtotal }} MXN</td>
+                        {% if es_superusuario %}
+                        <td style="white-space:nowrap;">
+                            <a href="{% url 'panel_editar' 'detalles' d.pk %}" class="btn btn-secundario btn-chico">Editar</a>
+                            <a href="{% url 'panel_eliminar' 'detalles' d.pk %}" class="btn btn-peligro btn-chico">Eliminar</a>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" style="color:var(--text-muted);">Sin líneas de detalle.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p style="text-align:right;font-size:1.2rem;font-weight:800;">Total: ${{ pedido.total }} MXN</p>
+    </div>
+
+    <div class="tarjeta-caja">
+        <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:1rem;">Datos del pedido</h2>
+        <p style="margin-bottom:0.4rem;"><strong>Cliente:</strong> {{ pedido.cliente }}</p>
+        <p style="margin-bottom:0.4rem;"><strong>Teléfono:</strong> {{ pedido.cliente.telefono }}</p>
+        <p style="margin-bottom:0.4rem;"><strong>Dirección:</strong> {{ pedido.direccion_envio }}</p>
+        <p style="margin-bottom:0.4rem;"><strong>Fecha:</strong> {{ pedido.fecha|date:"d/m/Y H:i" }}</p>
+        <p style="margin-bottom:0.4rem;"><strong>Notificado:</strong> {% if pedido.notificado %}Sí{% else %}No{% endif %}</p>
+        {% if pedido.notas %}
+            <p style="margin-bottom:1rem;"><strong>Notas:</strong> {{ pedido.notas }}</p>
+        {% endif %}
+
+        {% if puede_editar and form %}
+        <hr style="border:none;border-top:1px solid var(--border-color);margin:1.2rem 0;">
+        <form method="post" class="formulario">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="campo">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn-enviar">Actualizar pedido</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

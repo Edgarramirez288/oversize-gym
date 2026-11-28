@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Panel | Oversize Gym{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tienda/css/estilos.css' %}">
+</head>
+<body>
+    <div class="panel-layout">
+        <aside class="panel-sidebar">
+            <div>
+                <a href="{% url 'panel_dashboard' %}" class="panel-marca">OVERSIZE GYM</a>
+                <ul class="panel-nav">
+                    <li>
+                        <a href="{% url 'panel_dashboard' %}" class="{% if seccion_activa == 'dashboard' %}activo{% endif %}">
+                            Resumen
+                        </a>
+                    </li>
+                    {% for item in menu_panel %}
+                        <li>
+                            <a href="{% url 'panel_lista' item.slug %}" class="{% if seccion_activa == item.slug %}activo{% endif %}">
+                                {{ item.titulo }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="panel-sidebar-pie">
+                <span style="font-size:0.82rem;color:var(--text-muted);">
+                    {{ user.username }}{% if user.is_superuser %} (Superusuario){% endif %}
+                </span>
+                <a href="{% url 'inicio' %}" class="btn btn-secundario btn-chico">Ver tienda</a>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-peligro btn-chico" style="width:100%;">Salir</button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="panel-contenido">
+            {% if messages %}
+            <div class="mensajes" style="padding:0;margin:0 0 1.2rem 0;">
+                {% for message in messages %}
+                    <div class="mensaje {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

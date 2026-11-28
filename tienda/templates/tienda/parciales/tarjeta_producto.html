@@ -1,0 +1,23 @@
+{% load l10n %}
+<article class="tarjeta-producto producto-compra"
+         data-id="{{ p.id }}"
+         data-nombre="{{ p.nombre }}"
+         data-precio="{{ p.precio|unlocalize }}"
+         data-imagen="{{ p.imagen_url }}">
+    <span class="badge-genero badge-{{ p.genero|lower }}">{{ p.get_genero_display }}</span>
+    <a href="{{ p.get_absolute_url }}" class="producto-link">
+        <img src="{{ p.imagen_url }}" alt="{{ p.nombre }}">
+        <h3>{{ p.nombre }}</h3>
+    </a>
+    <p class="precio">${{ p.precio }} MXN</p>
+    <div class="tallas-selector">
+        {% for talla in p.lista_tallas %}
+            <button type="button" class="talla-btn {% if forloop.first %}sel{% endif %}">{{ talla }}</button>
+        {% endfor %}
+    </div>
+    {% if p.stock > 0 %}
+        <button type="button" class="btn-agregar">Añadir al carrito</button>
+    {% else %}
+        <button type="button" class="btn-agregar" disabled style="opacity:0.5;cursor:not-allowed;">Agotado</button>
+    {% endif %}
+</article>

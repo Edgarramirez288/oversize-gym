@@ -1,0 +1,128 @@
+{% extends 'tienda/parciales/base.html' %}
+
+{% block titulo %}Mis pedidos | Oversize Gym{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-pagina">
+    <h2 style="font-size:2rem;font-weight:800;margin-bottom:2rem;">Mis pedidos</h2>
+
+    {% if pedido_sel %}
+    <div class="tarjeta-caja" style="margin-bottom:2rem;">
+        <span class="estado-badge estado-{{ pedido_sel.estado }}">{{ pedido_sel.get_estado_display }}</span>
+        <h3 style="font-size:1.6rem;font-weight:800;margin:0.8rem 0 0.3rem;">
+            Pedido #{{ pedido_sel.pk }}{% if nuevo %} confirmado{% endif %}
+        </h3>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+            {{ pedido_sel.fecha|date:"d/m/Y H:i" }} · {{ pedido_sel.direccion_envio }}
+        </p>
+
+        <div class="tabla-envoltura" style="margin-bottom:1.2rem;">
+            <table class="tabla">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Talla</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in pedido_sel.detalles.all %}
+                    <tr>
+                        <td><a href="{{ d.producto.get_absolute_url }}" style="color:inherit;">{{ d.producto.nombre }}</a></td>
+                        <td>{{ d.talla }}</td>
+                        <td>{{ d.cantidad }}</td>
+                        <td>${{ d.precio_unitario }} MXN</td>
+                        <td>${{ d.subtotal }} MXN</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p style="text-align:right;font-size:1.25rem;font-weight:800;margin-bottom:1.5rem;">
+            Total: ${{ pedido_sel.total }} MXN
+        </p>
+
+        <div style="display:flex;gap:0.8rem;flex-wrap:wrap;align-items:center;">
+            <a id="btn-enviar-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="btn">Enviar pedido por WhatsApp (+{{ pedido_sel.telefono_whatsapp }})</a>
+            {% if pedido_sel.estado == 'pendiente' %}
+                <form method="post" action="{% url 'cancelar_pedido' pedido_sel.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-peligro">Cancelar pedido</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="grid-dos-columnas">
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Historial</h3>
+            {% if pedidos %}
+                <div class="tabla-envoltura">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in pedidos %}
+                            <tr class="{% if pedido_sel and pedido_sel.pk == p.pk %}fila-seleccionada{% endif %}">
+                                <td><a href="{% url 'pedido_detalle' p.pk %}" style="color:var(--accent-color);font-weight:700;">#{{ p.pk }}</a></td>
+                                <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                                <td><span class="estado-badge estado-{{ p.estado }}">{{ p.get_estado_display }}</span></td>
+                                <td>${{ p.total }} MXN</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color:var(--text-muted);margin-bottom:1rem;">Aún no tienes pedidos.</p>
+                <a href="{% url 'catalogo' %}" class="btn btn-secundario">Ir al catálogo</a>
+            {% endif %}
+        </div>
+
+        <div class="tarjeta-caja">
+            <h3 class="seccion-titulo">Mis datos</h3>
+            <form method="post" class="formulario">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                    <div class="campo">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn-enviar">Guardar cambios</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if nuevo %}
+<script>
+    localStorage.removeItem('carritoOversize');
+    if (typeof carrito !== 'undefined') {
+        carrito = [];
+        if (typeof actualizarContadorUI === 'function') actualizarContadorUI();
+        if (typeof renderizarCarrito === 'function') renderizarCarrito();
+    }
+    window.addEventListener('load', () => {
+        const enlace = document.getElementById('btn-enviar-whatsapp');
+        if (enlace && enlace.href) {
+            window.open(enlace.href, '_blank', 'noopener,noreferrer');
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

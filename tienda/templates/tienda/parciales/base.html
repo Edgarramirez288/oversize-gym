@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Oversize Gym{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tienda/css/estilos.css' %}">
+</head>
+<body>
+    <header>
+        <h1><a href="{% url 'inicio' %}">OVERSIZE GYM</a></h1>
+        <nav>
+            <ul>
+                <li><a href="{% url 'inicio' %}">Inicio</a></li>
+                <li><a href="{% url 'catalogo' %}">Catálogo</a></li>
+                <li><a href="{% url 'resenas' %}">Reseñas</a></li>
+                <li><a href="{% url 'nosotros' %}">Nosotros</a></li>
+                <li><a href="{% url 'contacto' %}">Contacto</a></li>
+                <li>
+                    <a href="{% url 'carrito' %}" id="abrir-carrito" style="color: var(--accent-color); font-weight: 800;">
+                        Carrito (<span id="contador-carrito">0</span>)
+                    </a>
+                </li>
+                {% if user.is_authenticated %}
+                    {% if es_personal %}
+                        <li><a href="{% url 'panel_dashboard' %}">Panel</a></li>
+                    {% endif %}
+                    {% if es_cliente %}
+                        <li><a href="{% url 'pedidos' %}">Pedidos</a></li>
+                    {% endif %}
+                    <li>
+                        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-boton">Salir</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Entrar</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    {% if messages %}
+    <div class="mensajes">
+        {% for message in messages %}
+            <div class="mensaje {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Oversize Gym. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        window.CARRITO_URL = "{% url 'carrito' %}";
+    </script>
+    <script src="{% static 'tienda/js/carrito.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

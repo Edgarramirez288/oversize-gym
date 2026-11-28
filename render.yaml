@@ -1,0 +1,24 @@
+databases:
+  - name: oversize-db
+    plan: free
+    databaseName: oversizegym
+    user: oversize_user
+
+services:
+  - type: web
+    name: oversize-gym
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn oversize.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: oversize-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: PYTHON_VERSION
+        value: "3.12.8"

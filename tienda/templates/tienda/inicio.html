@@ -1,0 +1,41 @@
+{% extends 'tienda/parciales/base.html' %}
+
+{% block titulo %}Oversize Gym | Inicio{% endblock %}
+
+{% block contenido %}
+<section class="hero">
+    <h2>Comodidad y Estilo para tu Entrenamiento</h2>
+    <p>Descubre nuestra nueva colección de camisas oversize. Diseñadas para el máximo rendimiento.</p>
+    <a href="{% url 'catalogo' %}" class="btn-hero">Ver catálogo</a>
+</section>
+
+<section class="productos">
+    <h2>Más vendidos</h2>
+    <div class="grid-productos">
+        {% for p in productos %}
+            {% include 'tienda/parciales/tarjeta_producto.html' with p=p %}
+        {% empty %}
+            <p style="text-align:center;color:var(--text-muted);">No hay productos destacados por el momento.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if resenas %}
+<section class="productos" style="padding-top: 1rem;">
+    <h2>Opiniones recientes</h2>
+    <div class="grid-resenas">
+        {% for r in resenas %}
+        <article class="tarjeta-resena">
+            <div class="estrellas">{{ r.estrellas }}</div>
+            <p class="resena-autor">{{ r.cliente }}</p>
+            <p class="resena-meta">{{ r.producto.nombre }}</p>
+            <p>{{ r.comentario }}</p>
+        </article>
+        {% endfor %}
+    </div>
+    <div style="text-align:center;margin-top:2.5rem;">
+        <a href="{% url 'resenas' %}" class="btn btn-secundario">Ver todas las reseñas</a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

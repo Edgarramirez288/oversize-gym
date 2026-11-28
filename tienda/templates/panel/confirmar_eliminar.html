@@ -1,0 +1,20 @@
+{% extends 'panel/base.html' %}
+
+{% block titulo %}{{ titulo }} | Panel Oversize Gym{% endblock %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+    <h1>{{ titulo }}</h1>
+</div>
+
+<div class="tarjeta-caja" style="max-width:560px;">
+    <p style="margin-bottom:1.5rem;">
+        ¿Confirmas eliminar el registro <strong>{{ obj }}</strong>?
+    </p>
+    <form method="post" style="display:flex;gap:0.8rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-peligro">Eliminar definitivamente</button>
+        <a href="{% url 'panel_lista' slug %}" class="btn btn-secundario">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
